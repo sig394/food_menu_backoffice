@@ -1,6 +1,6 @@
-'use client';
+'use client'
 
-import React from 'react';
+import React from 'react'
 import {
   flexRender,
   type ColumnDef,
@@ -13,58 +13,74 @@ import {
   getSortedRowModel,
   getPaginationRowModel,
   useReactTable,
-} from '@tanstack/react-table';
-import { cn } from '@/lib/utils';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+} from '@tanstack/react-table'
+import { cn } from '@/lib/utils'
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
-export type FilterOperator = 'contains' | 'equals' | 'startsWith' | 'endsWith' | 'gt' | 'lt' | 'gte' | 'lte';
+export type FilterOperator =
+  | 'contains'
+  | 'equals'
+  | 'startsWith'
+  | 'endsWith'
+  | 'gt'
+  | 'lt'
+  | 'gte'
+  | 'lte'
 
-export interface TableFilter<TData = unknown> {
-  field: string;
-  label?: string;
-  operator?: FilterOperator;
-  placeholder?: string;
-  options?: { label: string; value: string }[];
-  value?: string;
-  onChange?: (value: string) => void;
+export interface TableFilter {
+  field: string
+  label?: string
+  operator?: FilterOperator
+  placeholder?: string
+  options?: { label: string; value: string }[]
+  value?: string
+  onChange?: (value: string) => void
 }
 
 export interface TablePagination {
-  page: number;
-  pageSize: number;
-  total: number;
-  onPageChange: (page: number) => void;
-  onPageSizeChange?: (size: number) => void;
-  pageSizeOptions?: number[];
+  page: number
+  pageSize: number
+  total: number
+  onPageChange: (page: number) => void
+  onPageSizeChange?: (size: number) => void
+  pageSizeOptions?: number[]
 }
 
 export interface TableProps<TData> {
-  data: TData[];
-  columns: ColumnDef<TData>[];
-  isLoading?: boolean;
-  emptyMessage?: string;
-  pagination?: TablePagination;
-  filters?: TableFilter<TData>[];
-  onRowClick?: (row: TData) => void;
-  rowClassName?: (row: TData) => string;
-  className?: string;
-  enableRowSelection?: boolean;
-  onRowSelectionChange?: (selection: RowSelectionState) => void;
-  initialSorting?: SortingState;
-  enableColumnVisibility?: boolean;
+  data: TData[]
+  columns: ColumnDef<TData>[]
+  isLoading?: boolean
+  emptyMessage?: string
+  pagination?: TablePagination
+  filters?: TableFilter[]
+  onRowClick?: (row: TData) => void
+  rowClassName?: (row: TData) => string
+  className?: string
+  enableRowSelection?: boolean
+  onRowSelectionChange?: (selection: RowSelectionState) => void
+  initialSorting?: SortingState
+  enableColumnVisibility?: boolean
 }
 
 function FilterInput<TData>({
   filter,
   table,
 }: {
-  filter: TableFilter<TData>;
-  table: ReturnType<typeof useReactTable<TData>>;
+  filter: TableFilter
+  table: ReturnType<typeof useReactTable<TData>>
 }) {
-  const column = table.getColumn(filter.field);
+  const column = table.getColumn(filter.field)
 
-  if (!column) return null;
+  if (!column) return null
 
   if (filter.options) {
     return (
@@ -80,7 +96,7 @@ function FilterInput<TData>({
           </option>
         ))}
       </select>
-    );
+    )
   }
 
   return (
@@ -91,7 +107,7 @@ function FilterInput<TData>({
       placeholder={filter.placeholder || `Buscar ${filter.label || filter.field}...`}
       className="h-8 rounded-md border border-input bg-background px-2 text-xs w-40"
     />
-  );
+  )
 }
 
 export function Table<TData>({
@@ -108,10 +124,10 @@ export function Table<TData>({
   onRowSelectionChange,
   initialSorting = [],
 }: TableProps<TData>) {
-  const [sorting, setSorting] = React.useState<SortingState>(initialSorting);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+  const [sorting, setSorting] = React.useState<SortingState>(initialSorting)
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
+  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
+  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
 
   const table = useReactTable({
     data,
@@ -124,9 +140,9 @@ export function Table<TData>({
     },
     enableRowSelection,
     onRowSelectionChange: (updater) => {
-      const newSelection = typeof updater === 'function' ? updater(rowSelection) : updater;
-      setRowSelection(newSelection);
-      onRowSelectionChange?.(newSelection);
+      const newSelection = typeof updater === 'function' ? updater(rowSelection) : updater
+      setRowSelection(newSelection)
+      onRowSelectionChange?.(newSelection)
     },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
@@ -135,7 +151,7 @@ export function Table<TData>({
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-  });
+  })
 
   return (
     <div className={cn('w-full space-y-4', className)}>
@@ -155,8 +171,8 @@ export function Table<TData>({
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
-                  const canSort = header.column.getCanSort();
-                  const sorted = header.column.getIsSorted();
+                  const canSort = header.column.getCanSort()
+                  const sorted = header.column.getIsSorted()
 
                   return (
                     <th
@@ -186,7 +202,7 @@ export function Table<TData>({
                         </div>
                       )}
                     </th>
-                  );
+                  )
                 })}
               </tr>
             ))}
@@ -205,16 +221,13 @@ export function Table<TData>({
               ))
             ) : table.getRowModel().rows.length === 0 ? (
               <tr>
-                <td
-                  colSpan={columns.length}
-                  className="h-24 text-center text-muted-foreground"
-                >
+                <td colSpan={columns.length} className="h-24 text-center text-muted-foreground">
                   {emptyMessage}
                 </td>
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => {
-                const rowClass = rowClassName?.(row.original);
+                const rowClass = rowClassName?.(row.original)
                 return (
                   <tr
                     key={row.id}
@@ -231,7 +244,7 @@ export function Table<TData>({
                       </td>
                     ))}
                   </tr>
-                );
+                )
               })
             )}
           </tbody>
@@ -243,7 +256,8 @@ export function Table<TData>({
         <div className="flex items-center justify-between px-2">
           <div className="text-sm text-muted-foreground">
             Mostrando {(pagination.page - 1) * pagination.pageSize + 1} a{' '}
-            {Math.min(pagination.page * pagination.pageSize, pagination.total)} de {pagination.total}
+            {Math.min(pagination.page * pagination.pageSize, pagination.total)} de{' '}
+            {pagination.total}
           </div>
           <div className="flex items-center gap-2">
             {pagination.pageSizeOptions && (
@@ -290,7 +304,9 @@ export function Table<TData>({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => pagination.onPageChange(Math.ceil(pagination.total / pagination.pageSize))}
+                onClick={() =>
+                  pagination.onPageChange(Math.ceil(pagination.total / pagination.pageSize))
+                }
                 disabled={pagination.page >= Math.ceil(pagination.total / pagination.pageSize)}
               >
                 <ChevronsRight className="h-4 w-4" />
@@ -300,5 +316,5 @@ export function Table<TData>({
         </div>
       )}
     </div>
-  );
+  )
 }

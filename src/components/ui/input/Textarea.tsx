@@ -1,28 +1,22 @@
-'use client';
+'use client'
 
-import React, { forwardRef } from 'react';
-import { cn } from '@/lib/utils';
+import React, { forwardRef } from 'react'
+import { cn } from '@/lib/utils'
 
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  label?: string;
-  error?: string;
-  helperText?: string;
+  label?: string
+  error?: string
+  helperText?: string
 }
 
 const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  (
-    { className, label, error, helperText, disabled, id, required, ...props },
-    ref,
-  ) => {
-    const textareaId = id || label?.toLowerCase().replace(/\s+/g, '-');
+  ({ className, label, error, helperText, disabled, id, required, ...props }, ref) => {
+    const textareaId = id || label?.toLowerCase().replace(/\s+/g, '-')
 
     return (
       <div className="w-full">
         {label && (
-          <label
-            htmlFor={textareaId}
-            className="block text-sm font-medium text-foreground mb-1.5"
-          >
+          <label htmlFor={textareaId} className="block text-sm font-medium text-foreground mb-1.5">
             {label}
             {required && <span className="text-destructive ml-1">*</span>}
           </label>
@@ -40,18 +34,15 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-invalid={!!error}
           {...props}
         />
-        {error && (
-          <p className="mt-1.5 text-sm text-destructive">{error}</p>
-        )}
+        {error && <p className="mt-1.5 text-sm text-destructive">{error}</p>}
         {helperText && !error && (
           <p className="mt-1.5 text-sm text-muted-foreground">{helperText}</p>
         )}
       </div>
-    );
+    )
   },
-);
+)
 
-Textarea.displayName = 'Textarea';
+Textarea.displayName = 'Textarea'
 
-export { Textarea };
-export type { TextareaProps };
+export { Textarea }

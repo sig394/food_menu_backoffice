@@ -1,4 +1,4 @@
-import type { Config } from 'tailwindcss';
+import type { Config } from 'tailwindcss'
 
 const config: Config = {
   content: [
@@ -9,6 +9,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        /* ── shadcn/ui semantic tokens ── */
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -38,6 +39,29 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+
+        /* ── Tavola brand literals (for editorial / login use) ── */
+        terra: {
+          DEFAULT: 'rgb(178 78 49 / <alpha-value>)',
+          dark: 'rgb(143 59 34 / <alpha-value>)',
+        },
+        olive: {
+          DEFAULT: 'rgb(107 120 64 / <alpha-value>)',
+          dark: 'rgb(78 90 44 / <alpha-value>)',
+        },
+        espresso: {
+          DEFAULT: 'rgb(35 20 7 / <alpha-value>)',
+          mid: 'rgb(74 48 32 / <alpha-value>)',
+        },
+        cream: 'rgb(243 235 218 / <alpha-value>)',
+        'warm-white': 'rgb(250 247 241 / <alpha-value>)',
+        'main-bg': 'rgb(240 232 214 / <alpha-value>)',
+        'card-bg': 'rgb(255 252 247 / <alpha-value>)',
+      },
+      fontFamily: {
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
+        script: ['var(--font-script)', 'cursive'],
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -47,6 +71,6 @@ const config: Config = {
     },
   },
   plugins: [],
-};
+}
 
-export default config;
+export default config

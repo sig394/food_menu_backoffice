@@ -1,22 +1,22 @@
-'use client';
+'use client'
 
-import React, { forwardRef, useState } from 'react';
-import { cn } from '@/lib/utils';
-import { Eye, EyeOff } from 'lucide-react';
+import React, { forwardRef, useState } from 'react'
+import { cn } from '@/lib/utils'
+import { Eye, EyeOff } from 'lucide-react'
 
-export type InputVariant = 'default' | 'error' | 'success';
-export type InputType = 'text' | 'password' | 'number' | 'email' | 'search' | 'tel' | 'url';
+export type InputVariant = 'default' | 'error' | 'success'
+export type InputType = 'text' | 'password' | 'number' | 'email' | 'search' | 'tel' | 'url' | 'date'
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  variant?: InputVariant;
-  type?: InputType;
-  label?: string;
-  helperText?: string;
-  error?: string;
-  prefixIcon?: React.ReactNode;
-  suffixIcon?: React.ReactNode;
-  showPasswordToggle?: boolean;
-  inputClassName?: string;
+  variant?: InputVariant
+  type?: InputType
+  label?: string
+  helperText?: string
+  error?: string
+  prefixIcon?: React.ReactNode
+  suffixIcon?: React.ReactNode
+  showPasswordToggle?: boolean
+  inputClassName?: string
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -38,32 +38,27 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     },
     ref,
   ) => {
-    const [showPassword, setShowPassword] = useState(false);
-    const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
+    const [showPassword, setShowPassword] = useState(false)
+    const inputId = id || label?.toLowerCase().replace(/\s+/g, '-')
 
-    const isPasswordType = type === 'password';
-    const showToggle = isPasswordType && showPasswordToggle;
+    const isPasswordType = type === 'password'
+    const showToggle = isPasswordType && showPasswordToggle
 
-    const inputType = isPasswordType && showToggle
-      ? (showPassword ? 'text' : 'password')
-      : type;
+    const inputType = isPasswordType && showToggle ? (showPassword ? 'text' : 'password') : type
 
     const baseStyles =
-      'flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
+      'flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-espresso-mid/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
 
     const variants = {
       default: 'border-input text-foreground',
       error: 'border-destructive text-destructive-foreground',
       success: 'border-green-500 text-foreground',
-    };
+    }
 
     return (
       <div className="w-full">
         {label && (
-          <label
-            htmlFor={inputId}
-            className="block text-sm font-medium text-foreground mb-1.5"
-          >
+          <label htmlFor={inputId} className="block text-sm font-medium text-foreground mb-1.5">
             {label}
             {props.required && <span className="text-destructive ml-1">*</span>}
           </label>
@@ -116,11 +111,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           <p className="mt-1.5 text-sm text-muted-foreground">{helperText}</p>
         )}
       </div>
-    );
+    )
   },
-);
+)
 
-Input.displayName = 'Input';
+Input.displayName = 'Input'
 
-export { Input };
-export type { InputProps };
+export { Input }

@@ -1,48 +1,70 @@
-import type { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
-import { apiClient } from './client';
+import type { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios'
+import { apiClient } from './client'
 
 export interface AuthTokens {
-  accessToken: string;
-  refreshToken?: string;
+  accessToken: string
+  refreshToken?: string
 }
 
 // Store tokens externally - call setTokens() on login
-let tokens: AuthTokens | null = null;
+let tokens: AuthTokens | null = null
 
 export const setTokens = (newTokens: AuthTokens) => {
-  tokens = newTokens;
-};
+  tokens = newTokens
+}
 
 export const clearTokens = () => {
-  tokens = null;
-};
+  tokens = null
+}
 
-export const getTokens = (): AuthTokens | null => tokens;
+export const getTokens = (): AuthTokens | null => tokens
 
-// Request interceptor: inject Bearer token
+// Request interceptor: inject Bearer token + trace
 const requestInterceptor = (config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
   if (tokens?.accessToken) {
-    config.headers.Authorization = `Bearer ${tokens.accessToken}`;
+    config.headers.Authorization = `Bearer ${tokens.accessToken}`
   }
-  return config;
-};
+
+  const bodyInfo =
+    config.data instanceof FormData
+      ? Object.fromEntries(
+          [...config.data.entries()].map(([k, v]) => [
+            k,
+            v instanceof File ? `File(${v.name}, ${v.type}, ${v.size}b)` : v,
+          ]),
+        )
+      : config.data
+
+  console.groupCollapsed(`[API] ${config.method?.toUpperCase()} ${config.url}`)
+  console.log('Content-Type:', config.headers['Content-Type'] ?? '(not set — browser will assign)')
+  console.log('Body:', bodyInfo)
+  console.groupEnd()
+
+  return config
+}
 
 // Response interceptor: handle errors
 const responseInterceptor = (response: AxiosResponse): AxiosResponse => {
-  return response;
-};
+  console.log(`[API] ${response.status} ${response.config.url} →`, response.data)
+  return response
+}
 
 export const setupInterceptors = (client: AxiosInstance): void => {
   client.interceptors.request.use(requestInterceptor, (error) => {
-    return Promise.reject(error);
-  });
+    return Promise.reject(error)
+  })
 
   client.interceptors.response.use(responseInterceptor, async (error) => {
-    const originalRequest = error.config;
+    const originalRequest = error.config
+
+    console.log(
+      `[API] ${error.response?.status ?? '(no response)'} ${originalRequest?.url} →`,
+      error.response?.data ?? error.message,
+    )
 
     // Handle 401 Unauthorized - token expired
     if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
+      originalRequest._retry = true
 
       // TODO: Implement refresh token logic when backend supports it
       // if (tokens?.refreshToken) {
@@ -61,16 +83,19 @@ export const setupInterceptors = (client: AxiosInstance): void => {
       //   }
       // }
 
-      clearTokens();
-      // Redirect to login on unauthorized
+      clearTokens()
+      // Clear the session cookie before redirecting so the middleware doesn't
+      // bounce the user back to /home (it redirects /login → /home when cookie exists).
       if (typeof window !== 'undefined') {
-        window.location.href = '/login';
+        fetch('/api/auth/logout', { method: 'POST' }).finally(() => {
+          window.location.href = '/login'
+        })
       }
     }
 
-    return Promise.reject(error);
-  });
-};
+    return Promise.reject(error)
+  })
+}
 
 // Initialize interceptors
-setupInterceptors(apiClient);
+setupInterceptors(apiClient)

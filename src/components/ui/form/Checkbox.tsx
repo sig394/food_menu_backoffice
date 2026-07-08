@@ -1,17 +1,17 @@
-'use client';
+'use client'
 
-import React, { forwardRef } from 'react';
-import { cn } from '@/lib/utils';
+import React, { forwardRef } from 'react'
+import { cn } from '@/lib/utils'
 
 export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
-  label?: string;
-  description?: string;
-  error?: string;
+  label?: string
+  description?: string
+  error?: string
 }
 
 const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   ({ className, label, description, error, id, ...props }, ref) => {
-    const checkboxId = id || label?.toLowerCase().replace(/\s+/g, '-');
+    const checkboxId = id || label?.toLowerCase().replace(/\s+/g, '-')
 
     return (
       <div className="flex items-start gap-2">
@@ -38,18 +38,15 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                 {props.required && <span className="text-destructive ml-1">*</span>}
               </label>
             )}
-            {description && (
-              <p className="text-xs text-muted-foreground">{description}</p>
-            )}
+            {description && <p className="text-xs text-muted-foreground">{description}</p>}
           </div>
         )}
         {error && <p className="text-sm text-destructive">{error}</p>}
       </div>
-    );
+    )
   },
-);
+)
 
-Checkbox.displayName = 'Checkbox';
+Checkbox.displayName = 'Checkbox'
 
-export { Checkbox };
-export type { CheckboxProps };
+export { Checkbox }

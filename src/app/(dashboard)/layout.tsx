@@ -1,46 +1,46 @@
-'use client';
+'use client'
 
-import { useAuthStore } from '@/store';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useAuthStore } from '@/store'
+import { rehydrateSessionAction } from '@/features/auth/auth.actions'
+import { setTokens } from '@/lib/api/interceptors'
+import { Header } from '@/components/dashboard/Header'
+import { Sidebar } from '@/components/dashboard/Sidebar'
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { isAuthenticated } = useAuthStore();
-  const router = useRouter();
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter()
+  const { accessToken, setAccessToken, logout } = useAuthStore()
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      router.push('/login');
-    }
-  }, [isAuthenticated, router]);
-
-  if (!isAuthenticated) {
-    return null; // or a loading spinner
+  // Sync tokens module var on every render so child effects always have auth ready.
+  // useEffect fires after children, so setting this during render guarantees it's
+  // available before any child's first effect runs.
+  if (accessToken) {
+    setTokens({ accessToken })
   }
 
+  useEffect(() => {
+    if (!accessToken) {
+      // Si llegamos acá el middleware ya confirmó que hay cookie — siempre rehidratar
+      rehydrateSessionAction().then((result) => {
+        if (result.ok) {
+          setAccessToken(result.accessToken)
+          setTokens({ accessToken: result.accessToken })
+        } else {
+          logout()
+          router.push('/login')
+        }
+      })
+    }
+  }, [accessToken])
+
   return (
-    <div className="min-h-screen flex">
-      {/* TODO: Sidebar component */}
-      <aside className="w-64 bg-card border-r hidden md:block">
-        <div className="p-4 font-bold text-xl">Food Menu</div>
-        {/* Add navigation items */}
-      </aside>
-
-      {/* Main content */}
-      <main className="flex-1 flex flex-col">
-        {/* TODO: Header component */}
-        <header className="h-16 border-b bg-card flex items-center px-6">
-          <h2 className="font-medium">Dashboard</h2>
-        </header>
-
-        <div className="flex-1 p-6 bg-muted/30">
-          {children}
-        </div>
-      </main>
+    <div className="flex flex-col h-screen overflow-hidden">
+      <Header />
+      <div className="flex flex-1 overflow-hidden">
+        <Sidebar />
+        <main className="flex-1 overflow-y-auto bg-main-bg px-9 pt-[30px] pb-10">{children}</main>
+      </div>
     </div>
-  );
+  )
 }

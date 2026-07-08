@@ -1,38 +1,46 @@
-'use client';
+'use client'
 
-import React, { forwardRef } from 'react';
-import { cn } from '@/lib/utils';
-import { ChevronDown } from 'lucide-react';
+import React, { forwardRef } from 'react'
+import { cn } from '@/lib/utils'
 
 export interface SelectOption {
-  label: string;
-  value: string;
-  disabled?: boolean;
+  label: string
+  value: string
+  disabled?: boolean
 }
 
 export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'type'> {
-  label?: string;
-  error?: string;
-  helperText?: string;
-  options: SelectOption[];
-  placeholder?: string;
-  prefixIcon?: React.ReactNode;
+  label?: string
+  error?: string
+  helperText?: string
+  options: SelectOption[]
+  placeholder?: string
+  prefixIcon?: React.ReactNode
 }
 
 const Select = forwardRef<HTMLSelectElement, SelectProps>(
   (
-    { className, label, error, helperText, options, placeholder, prefixIcon, id, required, disabled, ...props },
+    {
+      className,
+      label,
+      error,
+      helperText,
+      options,
+      placeholder,
+      prefixIcon,
+      id,
+      required,
+      disabled,
+      ...props
+    },
     ref,
   ) => {
-    const selectId = id || label?.toLowerCase().replace(/\s+/g, '-');
+    const selectId = id || label?.toLowerCase().replace(/\s+/g, '-')
 
     return (
       <div className="w-full">
         {label && (
-          <label
-            htmlFor={selectId}
-            className="block text-sm font-medium text-foreground mb-1.5"
-          >
+          <label htmlFor={selectId} className="block text-sm font-medium text-foreground mb-1.5">
             {label}
             {required && <span className="text-destructive ml-1">*</span>}
           </label>
@@ -80,11 +88,10 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
           <p className="mt-1.5 text-sm text-muted-foreground">{helperText}</p>
         )}
       </div>
-    );
+    )
   },
-);
+)
 
-Select.displayName = 'Select';
+Select.displayName = 'Select'
 
-export { Select };
-export type { SelectProps, SelectOption };
+export { Select }
